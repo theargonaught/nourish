@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAppStore } from '../stores/appStore';
-import { Home, Clock, BarChart3, Library, UtensilsCrossed, Database, Settings, LogOut } from 'lucide-react';
+import { Home, Clock, BarChart3, Library, UtensilsCrossed, Database, Settings, LogOut, Menu, X } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../config/firebase';
 import toast from 'react-hot-toast';
@@ -31,24 +31,12 @@ export const NavBar: React.FC = () => {
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4">
-        {/* Mobile Menu Button */}
-        <div className="flex md:hidden justify-between items-center h-16">
-          <h1 className="text-xl font-bold text-gray-900">🥗 Nourish</h1>
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="p-2 rounded-lg hover:bg-gray-100"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center justify-between h-16">
-          <h1 className="text-xl font-bold text-gray-900">🥗 Nourish</h1>
+        <div className="flex items-center justify-between h-16">
+          {/* Logo - shown on all screens */}
+          <h1 className="text-xl font-bold text-gray-900 flex-shrink-0">🥗 Nourish</h1>
           
-          <div className="flex items-center gap-1">
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-1 flex-1 justify-center">
             {navItems.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -65,18 +53,31 @@ export const NavBar: React.FC = () => {
             ))}
           </div>
 
+          {/* Desktop Sign Out */}
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-2 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition font-medium"
+            className="hidden md:flex items-center gap-2 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition font-medium flex-shrink-0"
           >
             <LogOut className="w-4 h-4" />
             Sign Out
+          </button>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+          >
+            {isMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden pb-4 space-y-1">
+          <div className="md:hidden pb-4 space-y-1 border-t border-gray-200 pt-4">
             {navItems.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
