@@ -1,0 +1,12 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Single-user app: only the app owner's account may read/write.
+    // Locked to email (not UID) so resetting the account's password
+    // via the Firebase Console (delete + re-add user) doesn't break this.
+    match /{allPaths=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == 'test@example.com';
+    }
+  }
+}
