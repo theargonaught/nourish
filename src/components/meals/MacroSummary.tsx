@@ -1,5 +1,7 @@
 import React from 'react';
 import { Nutrition } from '../../types';
+import { customEntries } from '../../utils/nutrients';
+import { useNutrientDefs } from '../../hooks/useNutrientDefs';
 
 interface Props {
   nutrition: Nutrition;
@@ -12,6 +14,9 @@ const fmt = (n: number) => Math.round(n).toLocaleString();
 export const MacroSummary: React.FC<Props> = ({ nutrition, size = 'md' }) => {
   const isLg = size === 'lg';
   const isSm = size === 'sm';
+  const { nutrientDefs } = useNutrientDefs();
+
+  const customValues = customEntries(nutrition).filter(([, value]) => value > 0);
 
   return (
     <div className={`bg-blue-50 rounded-lg ${isLg ? 'p-4' : 'p-3'}`}>
@@ -41,6 +46,21 @@ export const MacroSummary: React.FC<Props> = ({ nutrition, size = 'md' }) => {
           {nutrition.sugar_g > 0 && (
             <span>Sugar {fmt(nutrition.sugar_g)}g</span>
           )}
+        </div>
+      )}
+
+      {/* Custom nutrients */}
+      {customValues.length > 0 && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 pt-2 border-t border-blue-100 text-xs text-blue-500">
+          {customValues.map(([key, value]) => {
+            const def = nutrientDefs.find((d) => d.key === key);
+            return (
+              <span key={key}>
+                {def?.label ?? key} {fmt(value)}
+                {def?.unit ?? ''}
+              </span>
+            );
+          })}
         </div>
       )}
     </div>

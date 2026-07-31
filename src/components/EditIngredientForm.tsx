@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { useIngredients } from '../hooks/useIngredients';
+import { useNutrientDefs } from '../hooks/useNutrientDefs';
 import { Ingredient } from '../types';
+import { customEntries } from '../utils/nutrients';
 import { ArrowLeft, X } from 'lucide-react';
+import { CustomNutrientsEditor, CustomNutrientRow } from './CustomNutrientsEditor';
 
 interface EditIngredientFormProps {
   ingredient: Ingredient;
@@ -53,6 +56,7 @@ const NumField: React.FC<NumFieldProps> = ({ label, name, value, onChange, requi
 
 export const EditIngredientForm: React.FC<EditIngredientFormProps> = ({ ingredient, onClose }) => {
   const { updateIngredient } = useIngredients();
+  const { nutrientDefs, isLoading: defsLoading } = useNutrientDefs();
   const [isLoading, setIsLoading] = useState(false);
   const [nutritionMode, setNutritionMode] = useState<'per-unit' | 'per-serving'>('per-unit');
   const [formData, setFormData] = useState({
@@ -68,6 +72,26 @@ export const EditIngredientForm: React.FC<EditIngredientFormProps> = ({ ingredie
     fiber_g: ingredient.perUnit.fiber_g,
     labelIngredients: ingredient.labelIngredients || '',
   });
+  const [customNutrients, setCustomNutrients] = useState<CustomNutrientRow[]>([]);
+
+  // Seed custom nutrient rows from this ingredient's perUnit the first time
+  // nutrient definitions finish loading (so we can resolve label/unit for
+  // each key). Adjusting state during render — rather than in an effect —
+  // per React's guidance for "state that depends on a prop/data becoming
+  // available"; this avoids an extra effect-triggered render pass.
+  const [seededForLoading, setSeededForLoading] = useState(defsLoading);
+  if (defsLoading !== seededForLoading) {
+    setSeededForLoading(defsLoading);
+    if (!defsLoading) {
+      const initialRows: CustomNutrientRow[] = customEntries(ingredient.perUnit).map(
+        ([key, value]) => {
+          const def = nutrientDefs.find((d) => d.key === key);
+          return { key, label: def?.label ?? key, unit: def?.unit ?? '', value };
+        },
+      );
+      if (initialRows.length > 0) setCustomNutrients(initialRows);
+    }
+  }
 
   const handleText = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -95,6 +119,7 @@ export const EditIngredientForm: React.FC<EditIngredientFormProps> = ({ ingredie
       sugar_g: round4(prev.sugar_g * factor),
       fiber_g: round4(prev.fiber_g * factor),
     }));
+    setCustomNutrients((prev) => prev.map((r) => ({ ...r, value: round4(r.value * factor) })));
     setNutritionMode(newMode);
   };
 
@@ -120,6 +145,9 @@ export const EditIngredientForm: React.FC<EditIngredientFormProps> = ({ ingredie
           carbohydrates_g: formData.carbohydrates_g / divisor,
           sugar_g: formData.sugar_g / divisor,
           fiber_g: formData.fiber_g / divisor,
+          ...Object.fromEntries(
+            customNutrients.map((r) => [r.key, r.value / divisor]),
+          ),
         },
         labelIngredients: formData.labelIngredients.trim() || null,
       });
@@ -266,6 +294,9 @@ export const EditIngredientForm: React.FC<EditIngredientFormProps> = ({ ingredie
               <NumField label="Fiber (g)"    name="fiber_g"         value={formData.fiber_g}         onChange={handleNum} />
             </div>
           </div>
+
+          {/* Custom Nutrients */}
+          <CustomNutrientsEditor rows={customNutrients} onChange={setCustomNutrients} />
 
           {/* Label Ingredients */}
           <div>

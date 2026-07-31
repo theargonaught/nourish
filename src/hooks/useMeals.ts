@@ -9,6 +9,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { Meal, Variable, MealVariable, Ingredient, Nutrition } from '../types';
+import { zeroNutrition } from '../utils/nutrients';
 import toast from 'react-hot-toast';
 
 // ─── Public types ──────────────────────────────────────────────────────────────
@@ -33,36 +34,23 @@ export function calcIngredientNutrition(
   quantity: number,
 ): Nutrition {
   const round2 = (n: number) => Math.round(n * 100) / 100;
-  return {
-    calories: round2(ingredient.perUnit.calories * quantity),
-    protein_g: round2(ingredient.perUnit.protein_g * quantity),
-    fat_g: round2(ingredient.perUnit.fat_g * quantity),
-    carbohydrates_g: round2(ingredient.perUnit.carbohydrates_g * quantity),
-    sugar_g: round2(ingredient.perUnit.sugar_g * quantity),
-    fiber_g: round2(ingredient.perUnit.fiber_g * quantity),
-  };
+  const result = zeroNutrition();
+  // Iterate every key present on the ingredient (base + any custom
+  // nutrients) so custom values scale with quantity just like the rest.
+  for (const [key, perUnitValue] of Object.entries(ingredient.perUnit)) {
+    result[key] = round2((perUnitValue as number) * quantity);
+  }
+  return result;
 }
 
 export function sumNutrition(items: Nutrition[]): Nutrition {
-  const zero: Nutrition = {
-    calories: 0,
-    protein_g: 0,
-    fat_g: 0,
-    carbohydrates_g: 0,
-    sugar_g: 0,
-    fiber_g: 0,
-  };
-  return items.reduce(
-    (acc, n) => ({
-      calories: acc.calories + n.calories,
-      protein_g: acc.protein_g + n.protein_g,
-      fat_g: acc.fat_g + n.fat_g,
-      carbohydrates_g: acc.carbohydrates_g + n.carbohydrates_g,
-      sugar_g: acc.sugar_g + n.sugar_g,
-      fiber_g: acc.fiber_g + n.fiber_g,
-    }),
-    zero,
-  );
+  const result = zeroNutrition();
+  for (const item of items) {
+    for (const [key, value] of Object.entries(item)) {
+      result[key] = (result[key] ?? 0) + (value as number);
+    }
+  }
+  return result;
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────

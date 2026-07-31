@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Tracker } from '../../types';
-import { AVAILABLE_METRICS, TRACKER_COLORS } from '../../hooks/useTrackers';
+import { getAvailableMetrics, TRACKER_COLORS } from '../../hooks/useTrackers';
+import { useNutrientDefs } from '../../hooks/useNutrientDefs';
 
 interface Props {
   tracker?: Tracker;
@@ -16,6 +17,9 @@ export const TrackerForm: React.FC<Props> = ({
   onSave,
   onCancel,
 }) => {
+  const { nutrientDefs } = useNutrientDefs();
+  const AVAILABLE_METRICS = useMemo(() => getAvailableMetrics(nutrientDefs), [nutrientDefs]);
+
   const initMetric =
     AVAILABLE_METRICS.find((m) => m.key === tracker?.metric) ?? AVAILABLE_METRICS[0];
 

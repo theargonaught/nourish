@@ -9,7 +9,7 @@ import {
   Timestamp as FsTimestamp,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
-import { Tracker, Log, LogType } from '../types';
+import { Tracker, Log, LogType, NutrientDef } from '../types';
 import toast from 'react-hot-toast';
 
 // ─── Metric definitions ────────────────────────────────────────────────────────
@@ -22,7 +22,8 @@ export interface MetricDef {
   logType: LogType | 'all';
 }
 
-export const AVAILABLE_METRICS: MetricDef[] = [
+/** Built-in metrics, always available regardless of the ingredient library. */
+export const BASE_METRICS: MetricDef[] = [
   { key: 'calories',         label: 'Calories', unit: 'cal', aggregation: 'sum',    logType: 'all'    },
   { key: 'protein_g',        label: 'Protein',  unit: 'g',   aggregation: 'sum',    logType: 'all'    },
   { key: 'carbohydrates_g',  label: 'Carbs',    unit: 'g',   aggregation: 'sum',    logType: 'all'    },
@@ -32,6 +33,26 @@ export const AVAILABLE_METRICS: MetricDef[] = [
   { key: 'weight_lbs',       label: 'Weight (lbs)', unit: 'lbs', aggregation: 'latest', logType: 'weight' },
   { key: 'weight_kg',        label: 'Weight (kg)',  unit: 'kg',  aggregation: 'latest', logType: 'weight' },
 ];
+
+/**
+ * Full list of metrics available to pick from when creating/editing a
+ * tracker: the built-ins plus one entry per custom nutrient that's been
+ * defined on any ingredient (via the "Custom Nutrients" section of the
+ * ingredient form).
+ */
+export function getAvailableMetrics(nutrientDefs: NutrientDef[]): MetricDef[] {
+  const baseKeys = new Set(BASE_METRICS.map((m) => m.key));
+  const custom: MetricDef[] = nutrientDefs
+    .filter((d) => !baseKeys.has(d.key)) // avoid dupes if a custom name collides with a built-in
+    .map((d) => ({
+      key: d.key,
+      label: d.label,
+      unit: d.unit,
+      aggregation: 'sum',
+      logType: 'all',
+    }));
+  return [...BASE_METRICS, ...custom];
+}
 
 export const TRACKER_COLORS = [
   '#2563eb', // blue

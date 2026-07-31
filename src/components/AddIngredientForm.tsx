@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useIngredients } from '../hooks/useIngredients';
 import { ArrowLeft, X } from 'lucide-react';
+import { CustomNutrientsEditor, CustomNutrientRow } from './CustomNutrientsEditor';
 
 interface AddIngredientFormProps {
   onClose: () => void;
@@ -66,6 +67,7 @@ export const AddIngredientForm: React.FC<AddIngredientFormProps> = ({ onClose })
     fiber_g: 0,
     labelIngredients: '',
   });
+  const [customNutrients, setCustomNutrients] = useState<CustomNutrientRow[]>([]);
 
   const handleText = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -100,6 +102,9 @@ export const AddIngredientForm: React.FC<AddIngredientFormProps> = ({ onClose })
           carbohydrates_g: formData.carbohydrates_g / divisor,
           sugar_g: formData.sugar_g / divisor,
           fiber_g: formData.fiber_g / divisor,
+          ...Object.fromEntries(
+            customNutrients.map((r) => [r.key, r.value / divisor]),
+          ),
         },
         labelIngredients: formData.labelIngredients.trim() || null,
         imageUrl: null,
@@ -199,7 +204,7 @@ export const AddIngredientForm: React.FC<AddIngredientFormProps> = ({ onClose })
               </div>
               <p className="text-xs text-gray-500 mt-1">
                 {formData.servingSize > 0
-                  ? `1 serving = ${formData.servingSize} ${formData.baseUnit}`
+                  ? `1 serving = ${formData.servingSize} ${formData.baseUnit}`
                   : 'Enables "servings" entry in meals & log'}
               </p>
             </div>
@@ -210,8 +215,8 @@ export const AddIngredientForm: React.FC<AddIngredientFormProps> = ({ onClose })
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold text-gray-900">
                 {nutritionMode === 'per-serving' && formData.servingSize > 0
-                  ? `Nutrition per serving (${formData.servingSize} ${formData.baseUnit})`
-                  : `Nutrition per 1 ${formData.baseUnit}`}
+                  ? `Nutrition per serving (${formData.servingSize} ${formData.baseUnit})`
+                  : `Nutrition per 1 ${formData.baseUnit}`}
               </h3>
               {formData.servingSize > 0 && (
                 <div className="flex rounded-lg border border-gray-300 overflow-hidden text-xs">
@@ -249,6 +254,9 @@ export const AddIngredientForm: React.FC<AddIngredientFormProps> = ({ onClose })
               <NumField label="Fiber (g)"    name="fiber_g"         value={formData.fiber_g}         onChange={handleNum} />
             </div>
           </div>
+
+          {/* Custom Nutrients */}
+          <CustomNutrientsEditor rows={customNutrients} onChange={setCustomNutrients} />
 
           {/* Label Ingredients */}
           <div>

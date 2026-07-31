@@ -38,3 +38,11 @@ backups/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# tsc -b (composite project) emits these next to vite.config.ts on every
+# build since tsconfig.node.json doesn't set noEmit — not real source.
+vite.config.js
+vite.config.d.ts
+
+# SSH deploy key (never commit private keys)
+.ssh/

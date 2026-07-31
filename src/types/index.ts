@@ -92,6 +92,20 @@ export interface Log {
   createdAt: Timestamp;
 }
 
+/**
+ * A user-defined nutrient (beyond the built-in calories/protein/fat/carbs/
+ * sugar/fiber). `key` is the slug used inside Nutrition objects; `label`
+ * and `unit` are how it's displayed in ingredient forms and the tracker
+ * metric picker.
+ */
+export interface NutrientDef {
+  id: string;
+  key: string;
+  label: string;
+  unit: string;
+  createdAt: Timestamp;
+}
+
 export interface Tracker {
   id: string;
   label: string;
