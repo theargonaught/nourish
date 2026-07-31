@@ -19,7 +19,7 @@ export const ApiWarningModal: React.FC = () => {
         
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
           <p className="text-sm text-gray-800 mb-3">
-            Nourish uses the <strong>Anthropic Claude API</strong> to read nutrition labels from photos.
+            Nutrient uses the <strong>Anthropic Claude API</strong> to read nutrition labels from photos.
           </p>
           
           <p className="text-sm text-gray-800 mb-3">

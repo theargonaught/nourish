@@ -1,8 +1,8 @@
-# 🎉 Nourish Scaffold — Build Summary
+# 🎉 Nutrient Scaffold — Build Summary
 
 ## What We've Built
 
-You now have a **complete, production-ready scaffold** for Nourish. Everything is wired up and ready to run.
+You now have a **complete, production-ready scaffold** for Nutrient. Everything is wired up and ready to run.
 
 ### ✅ Complete Components
 
@@ -50,7 +50,7 @@ You now have a **complete, production-ready scaffold** for Nourish. Everything i
 ### 📁 Project Structure
 
 ```
-nourish/
+nutrient/
 ├── src/
 │   ├── components/           ← React components
 │   │   ├── ApiWarningModal.tsx
@@ -97,7 +97,7 @@ You'll get:
 ### Step 2: Create `.env` File
 
 ```bash
-cd nourish
+cd nutrient
 cp .env.example .env
 ```
 
@@ -195,7 +195,7 @@ Once you've confirmed everything runs, here's the recommended build order:
 ## 🔑 Key Files to Understand
 
 ### Types (Data Model)
-📄 `src/types/index.ts` — All TypeScript interfaces matching NOURISH_SPEC.md
+📄 `src/types/index.ts` — All TypeScript interfaces matching NUTRIENT_SPEC.md
 
 ### State Management
 📄 `src/stores/appStore.ts` — Zustand store with:
@@ -245,7 +245,7 @@ Once you've confirmed everything runs, here's the recommended build order:
 
 You have three guides available:
 
-1. **[NOURISH_SPEC.md](../NOURISH_SPEC.md)** — Full specification, data model, features
+1. **[NUTRIENT_SPEC.md](../NUTRIENT_SPEC.md)** — Full specification, data model, features
 2. **[FIREBASE_SETUP.md](../FIREBASE_SETUP.md)** — How to set up Firebase
 3. **[GETTING_STARTED.md](./GETTING_STARTED.md)** — How to run the app locally
 
@@ -269,7 +269,7 @@ firebase deploy         # Deploy to Firebase Hosting
 
 ## 🎓 Etymology Note
 
-**Nourish** (noun): *from Old French "noriss-"* (to feed, nurse) *from Latin "nutrire"* (to feed, nourish). The root suggests providing sustenance and care—fitting for a health tracking app designed to support better nutrition habits.
+**Nutrient** (noun): *from Old French "noriss-"* (to feed, nurse) *from Latin "nutrire"* (to feed, nutrient). The root suggests providing sustenance and care—fitting for a health tracking app designed to support better nutrition habits.
 
 ---
 

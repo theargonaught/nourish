@@ -1,8 +1,8 @@
-# Nourish — Getting Started
+# Nutrient — Getting Started
 
 ## Overview
 
-Nourish is a personal nutrition tracking PWA built with React, Vite, Firebase, and Anthropic Claude API for AI-powered nutrition label scanning.
+Nutrient is a personal nutrition tracking PWA built with React, Vite, Firebase, and Anthropic Claude API for AI-powered nutrition label scanning.
 
 **⚠️ Important:** This app stores all your personal health data. It's designed for a single user only.
 
@@ -22,7 +22,7 @@ Nourish is a personal nutrition tracking PWA built with React, Vite, Firebase, a
 ### 1. Clone/Extract the Project
 
 ```bash
-cd nourish
+cd nutrient
 ```
 
 ### 2. Install Dependencies
@@ -88,7 +88,7 @@ The first time you use the **Label Scanner** feature, you'll see a warning modal
 ## Project Structure
 
 ```
-nourish/
+nutrient/
 ├── src/
 │   ├── components/
 │   │   ├── ApiWarningModal.tsx      ← API cost warning (shown once)
@@ -204,7 +204,7 @@ Once the scaffold is running:
 1. **Test authentication** — Sign up, sign in, sign out
 2. **Check the API warning modal** — It should appear on first load
 3. **Review the code structure** — Each placeholder screen is ready for implementation
-4. **Start building features** — Follow the spec in `../NOURISH_SPEC.md`
+4. **Start building features** — Follow the spec in `../NUTRIENT_SPEC.md`
 
 ---
 
@@ -212,7 +212,7 @@ Once the scaffold is running:
 
 For issues or questions, refer to:
 
-- **Spec**: `../NOURISH_SPEC.md`
+- **Spec**: `../NUTRIENT_SPEC.md`
 - **Firebase Setup**: `../FIREBASE_SETUP.md`
 - **Vite Docs**: https://vitejs.dev
 - **Firebase Docs**: https://firebase.google.com/docs

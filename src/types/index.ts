@@ -18,6 +18,8 @@ export interface Ingredient {
   name: string;
   brand: string | null;
   baseUnit: 'fl oz' | 'g' | 'ml' | 'cup' | 'tsp' | 'tbsp' | 'piece';
+  /** How many baseUnits = 1 serving. null / undefined = not set. */
+  servingSize?: number | null;
   perUnit: Nutrition;
   labelIngredients: string | null;
   imageUrl: string | null;

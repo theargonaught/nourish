@@ -1,8 +1,8 @@
-# 🥗 Nourish
+# 🥗 Nutrient
 
 **Personal Nutrition & Weight Tracking PWA**
 
-Nourish is a private health data tool designed to generate timestamped logs for sharing with a physician. It's built for a single user with a history of chronic malnutrition and irregular eating patterns—frictionless to use daily.
+Nutrient is a private health data tool designed to generate timestamped logs for sharing with a physician. It's built for a single user with a history of chronic malnutrition and irregular eating patterns—frictionless to use daily.
 
 - **No ads, no tracking, no third-party integrations**
 - **All data lives in your own Firebase project**
@@ -15,12 +15,12 @@ Nourish is a private health data tool designed to generate timestamped logs for 
 ## 📋 Quick Links
 
 - **[Getting Started](./GETTING_STARTED.md)** — Setup, installation, first run
-- **[App Specification](../NOURISH_SPEC.md)** — Full feature spec and data model
+- **[App Specification](../NUTRIENT_SPEC.md)** — Full feature spec and data model
 - **[Firebase Setup](../FIREBASE_SETUP.md)** — How to create a Firebase project
 
 ---
 
-## 🎯 What Nourish Does
+## 🎯 What Nutrient Does
 
 ### Core Features (V1)
 
@@ -110,7 +110,7 @@ The **optional** label scanner uses Claude API:
 ## 📚 Documentation
 
 - [Getting Started](./GETTING_STARTED.md) — Setup & first run
-- [../NOURISH_SPEC.md](../NOURISH_SPEC.md) — Full specification
+- [../NUTRIENT_SPEC.md](../NUTRIENT_SPEC.md) — Full specification
 - [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md) — Firebase setup
 
 ---

@@ -29,3 +29,12 @@ build/
 # Logs
 logs/
 *.log
+
+# Claude Code local settings
+.claude/
+
+# Local backups (e.g. pre-deploy dist snapshots)
+backups/
+
+# TypeScript incremental build info
+*.tsbuildinfo

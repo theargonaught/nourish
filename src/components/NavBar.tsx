@@ -19,6 +19,11 @@ export const NavBar: React.FC = () => {
   const { activeTab, setActiveTab } = useAppStore();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
+  // Close mobile menu whenever the active tab changes
+  React.useEffect(() => {
+    setIsMenuOpen(false);
+  }, [activeTab]);
+
   const handleSignOut = async () => {
     try {
       await signOut(auth);
@@ -33,7 +38,7 @@ export const NavBar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo - shown on all screens */}
-          <h1 className="text-xl font-bold text-gray-900 flex-shrink-0">🥗 Nourish</h1>
+          <h1 className="text-xl font-bold text-gray-900 flex-shrink-0">🥗 Nutrient</h1>
           
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1 flex-1 justify-center">
