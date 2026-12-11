@@ -19,7 +19,6 @@ export const useIngredients = () => {
 
   // Subscribe to ingredients in real-time
   useEffect(() => {
-    setIsLoading(true);
     const q = query(collection(db, 'ingredients'));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {

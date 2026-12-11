@@ -16,6 +16,7 @@ import {
   sumNutrition,
 } from '../../hooks/useMeals';
 import { MacroSummary } from './MacroSummary';
+import { AddIngredientModal } from '../AddIngredientModal';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -96,6 +97,7 @@ export const MealForm: React.FC<Props> = ({
   const [addStep, setAddStep] = useState<AddStep>({ type: 'idle' });
   const [searchQuery, setSearchQuery] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [showAddIngredientModal, setShowAddIngredientModal] = useState(false);
 
   // ── Derived data ──
 
@@ -148,6 +150,11 @@ export const MealForm: React.FC<Props> = ({
     const defaultQty = ingredient.servingSize ? '1' : '100';
     setAddStep({ type: 'quantity', ingredient, qty: defaultQty });
     setSearchQuery('');
+  };
+
+  const handleIngredientCreated = (ingredient: Ingredient) => {
+    setShowAddIngredientModal(false);
+    handleSelectIngredient(ingredient);
   };
 
   const handleConfirmQuantity = () => {
@@ -283,7 +290,27 @@ export const MealForm: React.FC<Props> = ({
               ))}
             </div>
           )}
+
+          {/* Can't find it? Create inline */}
+          <button
+            type="button"
+            onClick={() => setShowAddIngredientModal(true)}
+            className="w-full flex items-center justify-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-medium mt-4 pt-4 border-t border-gray-100 transition"
+          >
+            <Plus className="w-4 h-4" />
+            {searchQuery
+              ? `Add "${searchQuery}" as a new ingredient`
+              : "Can't find it? Add a new ingredient"}
+          </button>
         </div>
+
+        {showAddIngredientModal && (
+          <AddIngredientModal
+            initialName={searchQuery}
+            onCreated={handleIngredientCreated}
+            onClose={() => setShowAddIngredientModal(false)}
+          />
+        )}
       </div>
     );
   }

@@ -25,7 +25,7 @@ export interface Ingredient {
   imageUrl: string | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
-  source: 'manual' | 'ai_scan';
+  source: 'manual' | 'ai_scan' | 'usda';
 }
 
 export interface Variable {

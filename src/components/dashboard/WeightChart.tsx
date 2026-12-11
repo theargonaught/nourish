@@ -18,13 +18,10 @@ const CH = VH - MT - MB; // chart height
 
 export const WeightChart: React.FC<Props> = ({ logs, unit }) => {
   // ── Data prep ──────────────────────────────────────────────────────────────
-
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 29);
-  cutoff.setHours(0, 0, 0, 0);
+  // `logs` is expected to already be filtered to the selected date range.
 
   const weightLogs = logs
-    .filter((l) => l.type === 'weight' && new Date(l.timestamp.seconds * 1000) >= cutoff)
+    .filter((l) => l.type === 'weight')
     .sort((a, b) => a.timestamp.seconds - b.timestamp.seconds);
 
   // One point per day — latest reading wins

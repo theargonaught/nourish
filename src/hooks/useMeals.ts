@@ -95,15 +95,23 @@ export const useMeals = () => {
   /**
    * Create a new meal template.
    * Atomically writes all Variable docs and the Meal doc in one batch.
+   * Returns the resulting Meal and its Variables built from client-generated
+   * doc IDs, so callers can use them immediately without waiting on the
+   * real-time subscriptions above to catch up.
    */
   const createMeal = useCallback(
-    async (name: string, entries: MealIngredientEntry[]): Promise<string> => {
+    async (
+      name: string,
+      entries: MealIngredientEntry[],
+    ): Promise<{ meal: Meal; variables: Variable[] }> => {
       const batch = writeBatch(db);
       const now = FsTimestamp.now();
+      const trimmedName = name.trim();
 
+      const newVariables: Variable[] = [];
       const mealVariables: MealVariable[] = entries.map((e, i) => {
         const varRef = doc(collection(db, 'variables'));
-        batch.set(varRef, {
+        const variableData = {
           name: e.ingredient.name,
           ingredientId: e.ingredient.id,
           defaultQuantity: e.quantity,
@@ -111,7 +119,9 @@ export const useMeals = () => {
           defaultEnabled: e.enabled,
           createdAt: now,
           updatedAt: now,
-        });
+        };
+        batch.set(varRef, variableData);
+        newVariables.push({ id: varRef.id, ...variableData });
         return {
           variableId: varRef.id,
           overrideQuantity: null,
@@ -122,15 +132,19 @@ export const useMeals = () => {
 
       const mealRef = doc(collection(db, 'meals'));
       batch.set(mealRef, {
-        name: name.trim(),
+        name: trimmedName,
         variables: mealVariables,
         createdAt: now,
         updatedAt: now,
       });
 
       await batch.commit();
-      toast.success(`"${name.trim()}" created!`);
-      return mealRef.id;
+      toast.success(`"${trimmedName}" created!`);
+
+      return {
+        meal: { id: mealRef.id, name: trimmedName, variables: mealVariables, createdAt: now, updatedAt: now },
+        variables: newVariables,
+      };
     },
     [],
   );

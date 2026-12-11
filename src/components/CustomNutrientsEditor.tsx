@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useNutrientDefs } from '../hooks/useNutrientDefs';
 import { BASE_NUTRIENT_KEYS, slugifyNutrientName } from '../utils/nutrients';
+import { DecimalInput } from './DecimalInput';
 
 export interface CustomNutrientRow {
   key: string;
@@ -102,13 +103,10 @@ export const CustomNutrientsEditor: React.FC<Props> = ({ rows, onChange }) => {
             <div key={row.key} className="flex items-center gap-2">
               <span className="text-sm text-gray-700 flex-1 truncate">{row.label}</span>
               <div className="relative w-28">
-                <input
-                  type="number"
-                  value={row.value === 0 ? '' : row.value}
-                  onChange={(e) => handleValueChange(row.key, parseFloat(e.target.value) || 0)}
-                  placeholder="0"
+                <DecimalInput
+                  value={row.value}
+                  onChange={(val) => handleValueChange(row.key, val)}
                   step="0.01"
-                  min="0"
                   className="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-10"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">

@@ -3,54 +3,15 @@ import { useIngredients } from '../hooks/useIngredients';
 import { useNutrientDefs } from '../hooks/useNutrientDefs';
 import { Ingredient } from '../types';
 import { customEntries } from '../utils/nutrients';
-import { ArrowLeft, X } from 'lucide-react';
-import { CustomNutrientsEditor, CustomNutrientRow } from './CustomNutrientsEditor';
+import { ArrowLeft } from 'lucide-react';
+import { CustomNutrientRow } from './CustomNutrientsEditor';
+import { IngredientFormFields } from './IngredientFormFields';
+import { baseUnits } from '../utils/ingredientForm';
 
 interface EditIngredientFormProps {
   ingredient: Ingredient;
   onClose: () => void;
 }
-
-const baseUnits = ['g', 'ml', 'fl oz', 'cup', 'tsp', 'tbsp', 'piece'] as const;
-
-// ── Reusable number field with inline × clear button ───────────────────────
-
-interface NumFieldProps {
-  label: string;
-  name: string;
-  value: number;
-  onChange: (name: string, val: number) => void;
-  required?: boolean;
-}
-
-const NumField: React.FC<NumFieldProps> = ({ label, name, value, onChange, required }) => (
-  <div>
-    <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-    <div className="relative">
-      <input
-        type="number"
-        name={name}
-        value={value === 0 ? '' : value}
-        onChange={(e) => onChange(name, parseFloat(e.target.value) || 0)}
-        placeholder="0"
-        step="0.1"
-        min="0"
-        required={required}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-8"
-      />
-      {value > 0 && (
-        <button
-          type="button"
-          tabIndex={-1}
-          onClick={() => onChange(name, 0)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5 rounded"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
-      )}
-    </div>
-  </div>
-);
 
 // ── Main component ─────────────────────────────────────────────────────────
 
@@ -174,143 +135,15 @@ export const EditIngredientForm: React.FC<EditIngredientFormProps> = ({ ingredie
         <p className="text-sm text-gray-500 mb-6">Modify the nutrition information below</p>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Name & Brand */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Ingredient Name *
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleText}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Brand (Optional)
-              </label>
-              <input
-                type="text"
-                name="brand"
-                value={formData.brand}
-                onChange={handleText}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-
-          {/* Base Unit + Serving Size */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Base Unit *
-              </label>
-              <select
-                name="baseUnit"
-                value={formData.baseUnit}
-                onChange={handleText}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
-              >
-                {baseUnits.map((unit) => (
-                  <option key={unit} value={unit}>{unit}</option>
-                ))}
-              </select>
-              <p className="text-xs text-gray-500 mt-1">
-                Nutrition values are per 1&nbsp;{formData.baseUnit}
-              </p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Serving Size (Optional)
-              </label>
-              <div className="relative">
-                <input
-                  type="number"
-                  value={formData.servingSize === 0 ? '' : formData.servingSize}
-                  onChange={(e) => handleNum('servingSize', parseFloat(e.target.value) || 0)}
-                  placeholder="e.g., 240"
-                  step="0.1"
-                  min="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-14"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 pointer-events-none">
-                  {formData.baseUnit}
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 mt-1">
-                {formData.servingSize > 0
-                  ? `1 serving = ${formData.servingSize} ${formData.baseUnit}`
-                  : 'Enables "servings" entry in meals & log'}
-              </p>
-            </div>
-          </div>
-
-          {/* Nutrition Facts */}
-          <div className="bg-gray-50 rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-900">
-                {nutritionMode === 'per-serving' && formData.servingSize > 0
-                  ? `Nutrition per serving (${formData.servingSize} ${formData.baseUnit})`
-                  : `Nutrition per 1 ${formData.baseUnit}`}
-              </h3>
-              {formData.servingSize > 0 && (
-                <div className="flex rounded-lg border border-gray-300 overflow-hidden text-xs">
-                  <button
-                    type="button"
-                    onClick={() => handleNutritionModeChange('per-unit')}
-                    className={`px-2.5 py-1 font-medium transition ${
-                      nutritionMode === 'per-unit'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-white text-gray-600 hover:bg-gray-50'
-                    }`}
-                  >
-                    per {formData.baseUnit}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleNutritionModeChange('per-serving')}
-                    className={`px-2.5 py-1 font-medium transition ${
-                      nutritionMode === 'per-serving'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-white text-gray-600 hover:bg-gray-50'
-                    }`}
-                  >
-                    per serving
-                  </button>
-                </div>
-              )}
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              <NumField label="Calories *"   name="calories"        value={formData.calories}        onChange={handleNum} required />
-              <NumField label="Protein (g)"  name="protein_g"       value={formData.protein_g}       onChange={handleNum} />
-              <NumField label="Fat (g)"      name="fat_g"           value={formData.fat_g}           onChange={handleNum} />
-              <NumField label="Carbs (g)"    name="carbohydrates_g" value={formData.carbohydrates_g} onChange={handleNum} />
-              <NumField label="Sugar (g)"    name="sugar_g"         value={formData.sugar_g}         onChange={handleNum} />
-              <NumField label="Fiber (g)"    name="fiber_g"         value={formData.fiber_g}         onChange={handleNum} />
-            </div>
-          </div>
-
-          {/* Custom Nutrients */}
-          <CustomNutrientsEditor rows={customNutrients} onChange={setCustomNutrients} />
-
-          {/* Label Ingredients */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Label Ingredients (Optional)
-            </label>
-            <textarea
-              name="labelIngredients"
-              value={formData.labelIngredients}
-              onChange={handleText}
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
+          <IngredientFormFields
+            formData={formData}
+            onText={handleText}
+            onNum={handleNum}
+            nutritionMode={nutritionMode}
+            setNutritionMode={handleNutritionModeChange}
+            customNutrients={customNutrients}
+            setCustomNutrients={setCustomNutrients}
+          />
 
           {/* Actions */}
           <div className="flex gap-3">

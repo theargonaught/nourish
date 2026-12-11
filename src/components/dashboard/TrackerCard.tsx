@@ -5,6 +5,7 @@ import { Tracker } from '../../types';
 interface Props {
   tracker: Tracker;
   value: number | null;
+  rangeLabel: string;
   onEdit: (tracker: Tracker) => void;
   onDelete: (tracker: Tracker) => void;
 }
@@ -18,6 +19,7 @@ function fmtValue(n: number): string {
 export const TrackerCard: React.FC<Props> = ({
   tracker,
   value,
+  rangeLabel,
   onEdit,
   onDelete,
 }) => {
@@ -93,7 +95,7 @@ export const TrackerCard: React.FC<Props> = ({
 
         {!hasGoal && (
           <p className="text-xs text-gray-300 mt-1">
-            {tracker.aggregation === 'latest' ? 'Most recent' : "Today's total"}
+            {tracker.aggregation === 'latest' ? `Latest · ${rangeLabel}` : `${rangeLabel} total`}
           </p>
         )}
       </div>

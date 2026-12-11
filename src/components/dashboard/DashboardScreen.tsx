@@ -1,12 +1,14 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Plus } from 'lucide-react';
 import { Tracker } from '../../types';
-import { useLog, isSameDay } from '../../hooks/useLog';
+import { useLog } from '../../hooks/useLog';
 import { useTrackers, computeTrackerValue } from '../../hooks/useTrackers';
 import { useAppStore } from '../../stores/appStore';
 import { TrackerCard } from './TrackerCard';
 import { WeightChart } from './WeightChart';
 import { TrackerForm } from './TrackerForm';
+import { DateRangePicker } from './DateRangePicker';
+import { DateRange, rangeForPreset } from '../../utils/dateRange';
 
 // ─── View state ────────────────────────────────────────────────────────────────
 
@@ -30,6 +32,7 @@ export const DashboardScreen: React.FC = () => {
   } = useTrackers();
 
   const [view, setView] = useState<View>({ type: 'dashboard' });
+  const [range, setRange] = useState<DateRange>(() => rangeForPreset('today'));
 
   // ── Seed default trackers exactly once (first visit) ──────────────────────
   const seededRef = useRef(false);
@@ -40,13 +43,14 @@ export const DashboardScreen: React.FC = () => {
     }
   }, [trackersLoading, trackers.length, seedDefaults]);
 
-  // ── Today's logs for sum-type trackers ────────────────────────────────────
-  const todayLogs = useMemo(
+  // ── Logs within the selected date range ────────────────────────────────────
+  const rangeLogs = useMemo(
     () =>
-      logs.filter((l) =>
-        isSameDay(new Date(l.timestamp.seconds * 1000), new Date()),
-      ),
-    [logs],
+      logs.filter((l) => {
+        const t = l.timestamp.seconds * 1000;
+        return t >= range.start.getTime() && t <= range.end.getTime();
+      }),
+    [logs, range],
   );
 
   // ── Handlers ──────────────────────────────────────────────────────────────
@@ -99,19 +103,13 @@ export const DashboardScreen: React.FC = () => {
 
   // ── Dashboard ─────────────────────────────────────────────────────────────
 
-  const today = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  });
-
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-500 mt-1">{today}</p>
+          <p className="text-gray-500 mt-1">{range.label}</p>
         </div>
         <button
           onClick={() => setView({ type: 'add' })}
@@ -122,38 +120,44 @@ export const DashboardScreen: React.FC = () => {
         </button>
       </div>
 
-      {/* Tracker grid */}
-      {trackers.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
-          <p className="text-gray-400 mb-3">No trackers configured.</p>
-          <button
-            onClick={() => setView({ type: 'add' })}
-            className="text-blue-600 hover:text-blue-700 font-medium text-sm"
-          >
-            Add your first tracker →
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {trackers.map((tracker) => (
-            <TrackerCard
-              key={tracker.id}
-              tracker={tracker}
-              value={computeTrackerValue(tracker, todayLogs, logs)}
-              onEdit={(t) => setView({ type: 'edit', tracker: t })}
-              onDelete={handleDelete}
-            />
-          ))}
-        </div>
-      )}
+      {/* Date range selector */}
+      <DateRangePicker onChange={setRange} />
 
-      {/* Weight trend chart */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">Weight Trend</h2>
-          <span className="text-sm text-gray-400">Last 30 days · {weightUnit}</span>
+      <div className="space-y-8">
+        {/* Tracker grid */}
+        {trackers.length === 0 ? (
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
+            <p className="text-gray-400 mb-3">No trackers configured.</p>
+            <button
+              onClick={() => setView({ type: 'add' })}
+              className="text-blue-600 hover:text-blue-700 font-medium text-sm"
+            >
+              Add your first tracker →
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            {trackers.map((tracker) => (
+              <TrackerCard
+                key={tracker.id}
+                tracker={tracker}
+                value={computeTrackerValue(tracker, rangeLogs)}
+                rangeLabel={range.label}
+                onEdit={(t) => setView({ type: 'edit', tracker: t })}
+                onDelete={handleDelete}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Weight trend chart */}
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-gray-900">Weight Trend</h2>
+            <span className="text-sm text-gray-400">{range.label} · {weightUnit}</span>
+          </div>
+          <WeightChart logs={rangeLogs} unit={weightUnit} />
         </div>
-        <WeightChart logs={logs} unit={weightUnit} />
       </div>
     </div>
   );

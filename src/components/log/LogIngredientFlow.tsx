@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { ArrowLeft, Search, X, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Plus, Search, X, ChevronRight } from 'lucide-react';
 import { Ingredient } from '../../types';
 import { nowTimeString, combineDateTime } from '../../hooks/useLog';
 import { calcIngredientNutrition } from '../../hooks/useMeals';
 import { MacroSummary } from '../meals/MacroSummary';
+import { AddIngredientModal } from '../AddIngredientModal';
 
 interface Props {
   ingredients: Ingredient[];
@@ -26,6 +27,12 @@ export const LogIngredientFlow: React.FC<Props> = ({
   const [search, setSearch] = useState('');
   const [timeStr, setTimeStr] = useState(nowTimeString());
   const [isSaving, setIsSaving] = useState(false);
+  const [showAddIngredientModal, setShowAddIngredientModal] = useState(false);
+
+  const handleIngredientCreated = (ingredient: Ingredient) => {
+    setShowAddIngredientModal(false);
+    setStep({ type: 'quantity', ingredient, qty: '100' });
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -131,7 +138,27 @@ export const LogIngredientFlow: React.FC<Props> = ({
               ))}
             </div>
           )}
+
+          {/* Can't find it? Create inline */}
+          <button
+            type="button"
+            onClick={() => setShowAddIngredientModal(true)}
+            className="w-full flex items-center justify-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-medium mt-4 pt-4 border-t border-gray-100 transition"
+          >
+            <Plus className="w-4 h-4" />
+            {search
+              ? `Add "${search}" as a new ingredient`
+              : "Can't find it? Add a new ingredient"}
+          </button>
         </div>
+
+        {showAddIngredientModal && (
+          <AddIngredientModal
+            initialName={search}
+            onCreated={handleIngredientCreated}
+            onClose={() => setShowAddIngredientModal(false)}
+          />
+        )}
       </div>
     );
   }

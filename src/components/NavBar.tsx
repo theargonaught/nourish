@@ -19,10 +19,13 @@ export const NavBar: React.FC = () => {
   const { activeTab, setActiveTab } = useAppStore();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
-  // Close mobile menu whenever the active tab changes
-  React.useEffect(() => {
+  // Close mobile menu whenever the active tab changes (adjusted during
+  // render rather than in an effect, per https://react.dev/learn/you-might-not-need-an-effect)
+  const [prevActiveTab, setPrevActiveTab] = React.useState(activeTab);
+  if (activeTab !== prevActiveTab) {
+    setPrevActiveTab(activeTab);
     setIsMenuOpen(false);
-  }, [activeTab]);
+  }
 
   const handleSignOut = async () => {
     try {

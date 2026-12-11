@@ -78,18 +78,15 @@ const DEFAULT_TRACKERS = [
 // ─── Pure computation helper ───────────────────────────────────────────────────
 
 /**
- * Compute the current value for a tracker given the day's logs and full history.
- *   sum    → today's cumulative total from meal + ingredient logs
- *   latest → most recent weight from ALL time (so weight always shows last reading)
+ * Compute the current value for a tracker given the logs within the
+ * dashboard's selected date range.
+ *   sum    → cumulative total from meal + ingredient logs in range
+ *   latest → most recent weight reading in range (null if none falls in range)
  */
-export function computeTrackerValue(
-  tracker: Tracker,
-  todayLogs: Log[],
-  allLogs: Log[],
-): number | null {
+export function computeTrackerValue(tracker: Tracker, rangeLogs: Log[]): number | null {
   if (tracker.aggregation === 'sum') {
     let total = 0;
-    for (const log of todayLogs) {
+    for (const log of rangeLogs) {
       if (log.type === 'meal' && log.totalNutrition) {
         total += log.totalNutrition[tracker.metric] ?? 0;
       } else if (log.type === 'ingredient' && log.nutrition) {
@@ -100,7 +97,7 @@ export function computeTrackerValue(
   }
 
   if (tracker.aggregation === 'latest') {
-    const weightLogs = allLogs
+    const weightLogs = rangeLogs
       .filter((l) => l.type === 'weight')
       .sort((a, b) => b.timestamp.seconds - a.timestamp.seconds);
     const latest = weightLogs[0];

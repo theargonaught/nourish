@@ -23,7 +23,7 @@ export const LogScreen: React.FC = () => {
   const { weightUnit } = useAppStore();
   const { logs, isLoading, logsForDate, addMealLog, addIngredientLog, addWeightLog, deleteLog } =
     useLog();
-  const { meals, variables } = useMeals();
+  const { meals, variables, createMeal } = useMeals();
   const { ingredients } = useIngredients();
 
   const [view, setView] = useState<View>({ type: 'day' });
@@ -87,6 +87,7 @@ export const LogScreen: React.FC = () => {
           await addMealLog(meal, items, timestamp);
           setView({ type: 'day' });
         }}
+        onCreateMeal={createMeal}
         onCancel={() => setView({ type: 'day' })}
       />
     );

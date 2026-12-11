@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { ArrowLeft, Search, X, ChevronRight, Check } from 'lucide-react';
+import { ArrowLeft, Plus, Search, X, ChevronRight, Check } from 'lucide-react';
 import { Meal, Variable, Ingredient } from '../../types';
 import { ResolvedMealItem, nowTimeString, combineDateTime } from '../../hooks/useLog';
-import { calcIngredientNutrition, sumNutrition } from '../../hooks/useMeals';
+import { calcIngredientNutrition, sumNutrition, MealIngredientEntry } from '../../hooks/useMeals';
 import { MacroSummary } from '../meals/MacroSummary';
+import { MealForm } from '../meals/MealForm';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -13,11 +14,16 @@ interface Props {
   ingredients: Ingredient[];
   logDate: Date;
   onConfirm: (meal: Meal, items: ResolvedMealItem[], timestamp: Date) => Promise<void>;
+  onCreateMeal: (
+    name: string,
+    entries: MealIngredientEntry[],
+  ) => Promise<{ meal: Meal; variables: Variable[] }>;
   onCancel: () => void;
 }
 
 type Step =
   | { type: 'select' }
+  | { type: 'create' }
   | { type: 'adjust'; meal: Meal; items: AdjustItem[] };
 
 interface AdjustItem extends ResolvedMealItem {
@@ -53,6 +59,7 @@ export const LogMealFlow: React.FC<Props> = ({
   ingredients,
   logDate,
   onConfirm,
+  onCreateMeal,
   onCancel,
 }) => {
   const [step, setStep] = useState<Step>({ type: 'select' });
@@ -95,6 +102,26 @@ export const LogMealFlow: React.FC<Props> = ({
 
   const handleSelectMeal = (meal: Meal) => {
     setStep({ type: 'adjust', meal, items: resolveMeal(meal) });
+    setSearch('');
+  };
+
+  /** After inline-creating a meal template, jump straight to adjusting it using
+   *  the freshly-created meal/variables — no need to wait on the real-time
+   *  subscriptions to catch up. */
+  const handleMealCreated = (
+    meal: Meal,
+    newVariables: Variable[],
+    entries: MealIngredientEntry[],
+  ) => {
+    const items: AdjustItem[] = entries.map((e, i) => ({
+      localId: nextId(),
+      variable: newVariables[i],
+      ingredient: e.ingredient,
+      quantity: e.quantity,
+      unit: e.unit,
+      enabled: e.enabled,
+    }));
+    setStep({ type: 'adjust', meal, items });
     setSearch('');
   };
 
@@ -141,6 +168,23 @@ export const LogMealFlow: React.FC<Props> = ({
   };
 
   // ════════════════════════════════════════════════════════════════════════════
+  // RENDER: create a new meal template inline
+  // ════════════════════════════════════════════════════════════════════════════
+
+  if (step.type === 'create') {
+    return (
+      <MealForm
+        ingredients={ingredients}
+        onSave={async (name, entries) => {
+          const { meal, variables: newVariables } = await onCreateMeal(name, entries);
+          handleMealCreated(meal, newVariables, entries);
+        }}
+        onCancel={() => setStep({ type: 'select' })}
+      />
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
   // RENDER: select a meal template
   // ════════════════════════════════════════════════════════════════════════════
 
@@ -182,7 +226,7 @@ export const LogMealFlow: React.FC<Props> = ({
           {/* Meal list */}
           {meals.length === 0 ? (
             <p className="text-gray-400 text-sm text-center py-8">
-              No meal templates yet. Create one in the Meals tab.
+              No meal templates yet.
             </p>
           ) : filteredMeals.length === 0 ? (
             <p className="text-gray-400 text-sm text-center py-8">
@@ -227,6 +271,18 @@ export const LogMealFlow: React.FC<Props> = ({
               })}
             </div>
           )}
+
+          {/* Can't find it? Create inline */}
+          <button
+            type="button"
+            onClick={() => setStep({ type: 'create' })}
+            className="w-full flex items-center justify-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-medium mt-4 pt-4 border-t border-gray-100 transition"
+          >
+            <Plus className="w-4 h-4" />
+            {search
+              ? `Create "${search}" as a new meal template`
+              : "Can't find it? Create a new meal template"}
+          </button>
         </div>
       </div>
     );
